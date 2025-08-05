@@ -1,6 +1,5 @@
 package com.example.demo;
 
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.runner.RunWith;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,9 +11,12 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.nio.channels.FileChannel;
+
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 
-@Slf4j
 @RunWith(SpringRunner.class)
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -40,7 +42,24 @@ class DemoApplicationTests {
                 .andExpect(MockMvcResultMatchers.status().isOk())
                 .andDo(print());
 
-        log.info("...");
+        System.out.println("...");
+    }
+
+    @Test
+    void testFile() throws Exception{
+
+        String inputPath = "C:\\Users\\zhangjunlong\\Pictures\\1.png";
+        String outputPath = "C:\\Users\\zhangjunlong\\Pictures\\1-副本.png";
+
+        try(FileInputStream inputStream = new FileInputStream(inputPath);
+            FileOutputStream outputStream = new FileOutputStream(outputPath)) {
+            FileChannel inChannel = inputStream.getChannel();
+            FileChannel outChannel = outputStream.getChannel();
+            inChannel.transferTo(0, inChannel.size(), outChannel);
+            System.out.println("文件赋值完毕");
+        }
+
+        System.out.println("...");
     }
 
 }
